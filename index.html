@@ -76,7 +76,19 @@ footer button{min-width:0;width:16vw;max-width:74px;height:clamp(48px,9vh,80px)}
 <footer><div class="buttons"><button id="left" aria-label="Steer left">←</button><button id="right" aria-label="Steer right">→</button></div>
 <div class="buttons"><button id="brake">BRAKE</button><button id="gas">GAS</button><button id="boost">NITRO<i id="fuel"></i></button></div></footer>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" crossorigin="anonymous"></script>
-<script src="city.js"></script>
+<script>
+function loadEngine(){
+ const gfx=document.createElement('script');
+ gfx.src='city.js?build=4';
+ gfx.onerror=()=>document.getElementById('guide').textContent='Race engine unavailable. Reload to retry.';
+ document.body.appendChild(gfx);
+}
+const libraries=['https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js','https://cdn.jsdelivr.net/npm/three@0.155.0/build/three.min.js'];
+function boot(){
+ if(window.THREE||!libraries.length){loadEngine();return}
+ const s=document.createElement('script');s.src=libraries.shift();s.onload=s.onerror=boot;document.body.appendChild(s);
+}
+boot()
+</script>
 </body>
 </html>
