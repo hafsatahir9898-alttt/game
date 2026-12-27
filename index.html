@@ -77,14 +77,25 @@ footer button{min-width:0;width:16vw;max-width:74px;height:clamp(48px,9vh,80px)}
 <div class="buttons"><button id="brake">BRAKE</button><button id="gas">GAS</button><button id="boost">NITRO<i id="fuel"></i></button></div></footer>
 </main>
 <script>
+function lowPower(){
+ const old=document.querySelector('canvas');old.replaceWith(old.cloneNode());
+ const s=document.createElement('script');s.src='game.js?build=7';
+ s.onerror=()=>document.getElementById('guide').textContent='Race engine unavailable. Reload to retry.';
+ document.body.appendChild(s)
+}
 function loadEngine(){
+ if(!window.THREE){lowPower();return}
  const gfx=document.createElement('script');
- gfx.src='city.js?build=4';
- gfx.onerror=()=>document.getElementById('guide').textContent='Race engine unavailable. Reload to retry.';
+ gfx.src='city.js?build=7';
+ gfx.onload=()=>{
+  if(document.getElementById('start').disabled)lowPower()
+ };
+ gfx.onerror=lowPower;
  document.body.appendChild(gfx);
 }
 const libraries=['https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js','https://cdn.jsdelivr.net/npm/three@0.155.0/build/three.min.js'];
 function boot(){
+ if(location.search.includes("lite=1")){lowPower();return}
  if(window.THREE||!libraries.length){loadEngine();return}
  const s=document.createElement('script');s.src=libraries.shift();s.onload=s.onerror=boot;document.body.appendChild(s);
 }
