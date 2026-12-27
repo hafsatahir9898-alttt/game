@@ -62,11 +62,17 @@ footer button{min-width:0;width:16vw;max-width:74px;height:clamp(48px,9vh,80px)}
 #boost,#brake,#gas{font-size:11px}
 }
 @media(max-height:490px){#route{display:none}#intro{top:16%}h1{font-size:12vh}#guide{margin-top:7px}footer button{height:44px}}
+#halo{pointer-events:none;position:absolute;width:52vw;height:52vw;transform:translate(-50%,-50%);background:radial-gradient(circle,#ffdd9d80, #ffad4c28 31%,transparent 68%);mix-blend-mode:screen;opacity:0}
+#intro{top:16%}h1{font-size:min(8.2vw,10.8vh);letter-spacing:-.07em}
+#credit{position:absolute;bottom:1.2vh;left:50%;transform:translateX(-50%);font:10px Arial;color:#fff9;white-space:nowrap;pointer-events:auto;text-shadow:0 1px 3px #000}
+#credit a{color:inherit}
+@media(max-width:850px){#intro{top:23%}h1{font-size:12vw}#credit{font-size:8px;bottom:4px}}
+@media(max-height:490px){#intro{top:16%}#credit{display:none}}
 </style>
 </head>
 <body>
 <canvas aria-label="3D city street race"></canvas>
-<main>
+<div id="halo"></div><main>
 <header><div class="stats">
 <div><label id="poslabel">POS</label><b id="points">00000</b></div>
 <div><label id="timelabel">TIME</label><b id="best">00000</b></div>
@@ -75,18 +81,28 @@ footer button{min-width:0;width:16vw;max-width:74px;height:clamp(48px,9vh,80px)}
 <div id="damage"></div><div id="route"><span>HARBOR DISTRICT</span><span id="meters">3.00 KM</span><div><i id="fill"></i></div></div><div id="count"></div><div id="intro"><h1 id="title">SUNSET <span>SHIFT</span></h1><button id="start" disabled>START RACE  ▸</button><div id="guide">Loading Harbor District…</div></div>
 <footer><div class="buttons"><button id="left" aria-label="Steer left">←</button><button id="right" aria-label="Steer right">→</button></div>
 <div class="buttons"><button id="brake">BRAKE</button><button id="gas">GAS</button><button id="boost">NITRO<i id="fuel"></i></button></div></footer>
+<div id="credit"><a href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept" target="_blank" rel="noopener">Car Concept</a> © 2024 DGG GmbH · adapted · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · <a href="https://polyhaven.com" target="_blank" rel="noopener">Poly Haven</a></div>
 </main>
 <script>
 function lowPower(){
  const old=document.querySelector('canvas');old.replaceWith(old.cloneNode());
- const s=document.createElement('script');s.src='game.js?build=7';
+ const s=document.createElement('script');s.src='game.js?build=8';
  s.onerror=()=>document.getElementById('guide').textContent='Race engine unavailable. Reload to retry.';
  document.body.appendChild(s)
 }
-function loadEngine(){
+async function loadEngine(){
  if(!window.THREE){lowPower();return}
+ try{
+  const load=src=>new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=src;s.onload=resolve;s.onerror=reject;document.body.appendChild(s)});
+  await Promise.all([load('gt.js'),load('materials.js')]);
+  const images={};
+  const stream=new Blob([Uint8Array.from(atob(window.gtMesh),ch=>ch.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'));
+  await Promise.all([new Response(stream).arrayBuffer().then(buf=>window.harborGT=buf),...Object.entries(window.harborMaps).map(async ([key,data])=>{
+    const img=new Image();img.src='data:image/webp;base64,'+data;await img.decode();images[key]=img
+  })]);window.harborImages=images;window.gtMesh=null;window.harborMaps=null;
+ }catch(error){console.warn('Using low power renderer',error);lowPower();return}
  const gfx=document.createElement('script');
- gfx.src='city.js?build=7';
+ gfx.src='harbor.js?build=8';
  gfx.onload=()=>{
   if(document.getElementById('start').disabled)lowPower()
  };
