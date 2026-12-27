@@ -184,7 +184,7 @@ for(let i=0;i<36;i++){
    const x=s*(10+rand()*2);
    box(tile,bark,x,2.2,0,.27,4,.27);
    for(let j=0;j<5;j++){
-    const o=mesh(tile,j%2?leaf:lightLeaf,branchGeo,x+rand()*2-1,4+rand()*2,rand()*2-1);
+    const o=mesh(tile,branchGeo,j%2?leaf:lightLeaf,x+rand()*2-1,4+rand()*2,rand()*2-1);
     o.scale.set(1.3+rand(),1.4+rand(),1.5);o.rotation.y=rand()*3
    }
    ground(tile,shadow,x,.124,0,6,7)
