@@ -102,7 +102,7 @@ async function loadEngine(){
   })]);window.harborImages=images;window.gtMesh=null;window.harborMaps=null;
  }catch(error){console.warn('Using low power renderer',error);lowPower();return}
  const gfx=document.createElement('script');
- gfx.src='harbor.js?build=8';
+ gfx.src='harbor.js?build=9';
  gfx.onload=()=>{
   if(document.getElementById('start').disabled)lowPower()
  };
